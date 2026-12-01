@@ -1,0 +1,30 @@
+{
+  "name": "magpie-models-dev",
+  "version": "1.0.0",
+  "description": "Shared models.dev catalog loader and metadata helpers for Magpie plugins",
+  "type": "module",
+  "main": "./index.js",
+  "exports": "./index.js",
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "models.dev",
+    "opencode"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asterwyx/magpie-models-dev.git"
+  }
+}
