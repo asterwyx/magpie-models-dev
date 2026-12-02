@@ -5,6 +5,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname } from "node:path";
+import { Models } from "@opencode-ai/models";
 
 export const CATALOG_SOURCES = {
   v1: "https://models.opencode.ai/catalog.json",
@@ -46,6 +47,23 @@ function clean(value) {
 function providerRank(provider, priority) {
   const rank = priority.indexOf(provider);
   return rank === -1 ? priority.length : rank;
+}
+
+function isCatalogSource(url) {
+  try {
+    return new URL(url).pathname.endsWith("/catalog.json");
+  } catch {
+    return false;
+  }
+}
+
+function catalogBase(url) {
+  return new URL(".", url).href;
+}
+
+function timeoutSignal(signal, timeout) {
+  const deadline = AbortSignal.timeout(timeout);
+  return signal ? AbortSignal.any([signal, deadline]) : deadline;
 }
 
 function effortValues(entry) {
@@ -309,6 +327,7 @@ export function createCatalogLoader({
   timeout = DEFAULT_TIMEOUT_MS,
   cacheFile = "",
   fetch: fetchOption,
+  client,
 } = {}) {
   const sources = (Array.isArray(source) ? source : [source]).map(clean).filter(Boolean);
   const sourceKey = JSON.stringify(sources);
@@ -346,6 +365,14 @@ export function createCatalogLoader({
     record.inflight = (async () => {
       try {
         const results = await Promise.allSettled(sources.map(async (url) => {
+          if (isCatalogSource(url)) {
+            const catalogClient = client ?? Models.make({
+              baseUrl: catalogBase(url),
+              ...(useFetch ? { fetch: useFetch } : {}),
+            });
+            const payload = await catalogClient.catalog({ signal: timeoutSignal(signal, timeout) });
+            return indexModels(payload);
+          }
           const payload = await fetchJSON(url, { fetchImpl: useFetch, timeout });
           return indexModels(payload);
         }));

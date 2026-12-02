@@ -2,17 +2,20 @@
 
 Shared model catalog loader for Magpie plugins. It downloads the public
 [models.dev](https://models.dev) catalog mirrored at `models.opencode.ai`,
-normalizes v1 and v2 entries, and indexes models by bare model ID with a
-vendor-first provider priority.
+reads the v1 catalog through the official
+[`@opencode-ai/models`](https://www.npmjs.com/package/@opencode-ai/models)
+client, normalizes v1 and v2 entries, and indexes models by bare model ID with
+a vendor-first provider priority.
 
-The package has no runtime dependencies and targets Node.js 20+ with ESM.
+The package has one runtime dependency, `@opencode-ai/models`, and targets
+Node.js 20+ with ESM.
 
 ## Dependency
 
 The package is not published to npm. Install the tagged GitHub release:
 
 ```sh
-npm install "git+https://github.com/asterwyx/magpie-models-dev.git#v1.0.0"
+npm install "git+https://github.com/asterwyx/magpie-models-dev.git#v1.1.0"
 ```
 
 Newer npm releases block git dependencies unless `--allow-git=all` is passed;
@@ -56,6 +59,9 @@ const entry = index.get("gpt-6.2-sol");
 - `cacheFile`: optional disk cache path. The file stores the normalized index
   with its fetch time and is written atomically.
 - `fetch`: optional fetch implementation, primarily for tests.
+- `client`: optional client from `@opencode-ai/models`. When set, a
+  `catalog.json` source is read through it instead of creating a client for
+  that source.
 
 `load({ signal, force })` returns a `Map` from lowercase bare model ID to a
 normalized entry. A failed refresh keeps the last successful index. When some
@@ -119,6 +125,7 @@ derived from non-text input modalities.
 ## Development
 
 ```sh
+npm install
 npm test
 npm pack --dry-run
 ```

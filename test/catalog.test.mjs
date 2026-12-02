@@ -170,6 +170,25 @@ test("variantsFromReasoning accepts raw v2 entries and drops default markers", (
   assert.equal(variantsFromReasoning({}), undefined);
 });
 
+test("v1 catalog sources read through the official models.dev client", async () => {
+  let calls = 0;
+  const loader = createCatalogLoader({
+    source: "https://example.test/catalog.json",
+    client: {
+      catalog: async () => {
+        calls += 1;
+        return V1_CATALOG;
+      },
+    },
+  });
+  const index = await loader.load();
+  assert.equal(calls, 1);
+  assert.equal(index.get("gpt-6.2-sol").name, "GPT-6.2 Sol");
+  assert.deepEqual(Object.keys(variantsFromReasoning(index.get("gpt-6.2-sol"))), [
+    "low", "medium", "high", "xhigh", "max",
+  ]);
+});
+
 test("capabilityFlags maps modalities and derives attachment", () => {
   const entry = indexModels(V2_CATALOG).get("deepseek-v4.1-flash-free");
   assert.deepEqual(capabilityFlags(entry), {
